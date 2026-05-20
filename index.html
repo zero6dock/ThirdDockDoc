@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>第三方对接 - 插件文档</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="description" content="第三方对接管理及各种插件的使用文档、版本更新日志。">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+
+  <!-- 引入 Google 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+SC:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Docsify 主题样式 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css">
+
+  <style>
+    /* 全局变量与设计系统 */
+    :root {
+      --theme-color: #4f46e5;
+      /* 靛青色 (Indigo 600) */
+      --primary-color: #4f46e5;
+      --primary-hover: #4338ca;
+      --bg-color: #ffffff;
+      --card-bg: #ffffff;
+      --text-color: #0f172a;
+      /* Slate 900 */
+      --text-muted: #475569;
+      /* Slate 600 */
+      --text-secondary: #94a3b8;
+      /* Slate 400 */
+      --border-color: #e2e8f0;
+      /* Slate 200 */
+
+      --sidebar-width: 280px;
+      --content-max-width: 880px;
+      --font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      font-family: var(--font-family);
+      color: var(--text-color);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* 侧边栏升级：纯白底色加极细分割线，去除玻璃拟态发光感 */
+    section.sidebar {
+      background-color: #ffffff !important;
+      border-right: 1px solid var(--border-color);
+      box-shadow: none;
+      width: var(--sidebar-width);
+      padding-top: 35px;
+      transition: border-color 0.2s ease;
+    }
+
+    .sidebar-toggle {
+      background: #ffffff !important;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      bottom: 24px;
+      left: 24px;
+      width: 40px;
+      height: 40px;
+      padding: 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .sidebar-toggle:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border-color: var(--text-secondary);
+    }
+
+    .sidebar-toggle span {
+      background-color: var(--primary-color) !important;
+      height: 2px;
+      margin-top: 4px;
+    }
+
+    .sidebar-toggle span:first-child {
+      margin-top: 0;
+    }
+
+    /* 侧边栏标题与 Logo 样式 - 改为精致的 SVG 矢量图标 */
+    .sidebar .app-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.02em;
+      padding: 0 24px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar .app-name::before {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L2 7l10 5 10-5-10-5z'/%3E%3Cpath d='M2 17l10 5 10-5'/%3E%3Cpath d='M2 12l10 5 10-5'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    /* 搜索栏精致化 */
+    .sidebar .search {
+      padding: 0 16px;
+      margin-bottom: 24px;
+      border-bottom: none !important;
+    }
+
+    .sidebar .search input {
+      background-color: #f1f5f9 !important;
+      border: 1px solid transparent !important;
+      border-radius: 8px !important;
+      padding: 8px 12px 8px 30px !important;
+      font-family: var(--font-family) !important;
+      font-size: 0.85rem !important;
+      color: var(--text-color) !important;
+      transition: all 0.2s ease !important;
+    }
+
+    .sidebar .search input::placeholder {
+      color: #94a3b8;
+    }
+
+    .sidebar .search input:focus {
+      background-color: #ffffff !important;
+      border-color: var(--primary-color) !important;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1) !important;
+    }
+
+    /* 搜索清除与匹配文字 */
+    .sidebar .search .clear-button {
+      cursor: pointer;
+    }
+
+    .search mark {
+      background: #fef08a !important;
+      color: #0f172a !important;
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    /* 侧边栏导航链接样式 - 扁平圆角灰色悬浮与靛蓝激活块 */
+    .sidebar-nav ul {
+      padding: 0 16px;
+    }
+
+    .sidebar-nav li {
+      margin: 2px 0 !important;
+    }
+
+    .sidebar-nav a {
+      font-size: 0.875rem !important;
+      color: var(--text-muted) !important;
+      font-weight: 500;
+      padding: 8px 14px !important;
+      border-radius: 6px;
+      transition: all 0.15s ease !important;
+      text-decoration: none !important;
+      display: block;
+    }
+
+    .sidebar-nav li a:hover {
+      color: var(--text-color) !important;
+      background-color: #f1f5f9 !important;
+      padding-left: 14px !important; /* 去除抖动缩进 */
+    }
+
+    .sidebar-nav li.active>a {
+      color: var(--primary-color) !important;
+      background-color: rgba(79, 70, 229, 0.08) !important;
+      font-weight: 600 !important;
+      border-left: none !important;
+    }
+
+    .sidebar-nav strong {
+      font-size: 0.725rem !important;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin: 20px 0 6px 14px;
+      display: block;
+      font-weight: 600;
+    }
+
+    /* 主内容区样式 - 无缝融合页面 */
+    section.content {
+      padding-top: 50px !important;
+      background-color: #ffffff;
+      left: var(--sidebar-width);
+      min-height: 100vh;
+    }
+
+    article.markdown-section {
+      background-color: #ffffff;
+      padding: 20px 60px 80px 60px !important;
+      border-radius: 0;
+      box-shadow: none;
+      border: none;
+      max-width: var(--content-max-width) !important;
+      margin: 0 auto;
+    }
+
+    /* 优化排版与文字 */
+    .markdown-section h1 {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--text-color);
+      letter-spacing: -0.025em;
+      margin-top: 0;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color) !important;
+    }
+
+    .markdown-section h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.02em;
+      margin-top: 40px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    .markdown-section h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--text-color);
+      letter-spacing: -0.01em;
+      margin-top: 32px;
+      margin-bottom: 12px;
+    }
+
+    .markdown-section p,
+    .markdown-section li {
+      line-height: 1.8;
+      font-size: 0.975rem;
+      color: var(--text-muted);
+    }
+
+    .markdown-section p {
+      margin-bottom: 18px;
+    }
+
+    .markdown-section li {
+      margin-bottom: 6px;
+    }
+
+    .markdown-section ul,
+    .markdown-section ol {
+      padding-left: 22px;
+      margin-bottom: 18px;
+    }
+
+    /* 行内代码样式 */
+    .markdown-section code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+      font-size: 0.85em !important;
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      padding: 0.2em 0.4em !important;
+      border-radius: 6px !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+
+    /* 代码块样式 */
+    .markdown-section pre {
+      background-color: #0f172a !important;
+      border-radius: 10px !important;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      border: 1px solid #1e293b !important;
+      padding: 18px 20px !important;
+      margin: 24px 0;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .markdown-section pre code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+      font-size: 0.875rem !important;
+      line-height: 1.65 !important;
+      background-color: transparent !important;
+      border: none !important;
+      color: #e2e8f0 !important;
+      padding: 0 !important;
+    }
+
+    /* 优化代码复制按钮 */
+    .docsify-copy-code-button {
+      background: #1e293b !important;
+      color: #94a3b8 !important;
+      border: 1px solid #334155 !important;
+      border-radius: 6px !important;
+      font-size: 0.725rem !important;
+      padding: 4px 8px !important;
+      outline: none !important;
+      transition: all 0.2s ease !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .docsify-copy-code-button:hover {
+      background: #334155 !important;
+      color: #ffffff !important;
+    }
+
+    /* 优化引用块样式 */
+    .markdown-section blockquote {
+      border-left: 4px solid #e2e8f0;
+      color: #64748b;
+      background-color: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 24px 0;
+    }
+
+    .markdown-section blockquote p {
+      margin: 0;
+      color: inherit;
+      font-size: 0.95rem;
+    }
+
+    /* 表格样式美化 */
+    .markdown-section table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      font-size: 0.925rem;
+    }
+
+    .markdown-section th {
+      background-color: #f8fafc;
+      border-bottom: 2px solid #e2e8f0;
+      color: #0f172a;
+      font-weight: 600;
+      padding: 12px 16px;
+      text-align: left;
+    }
+
+    .markdown-section td {
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      padding: 12px 16px;
+    }
+
+    .markdown-section tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    /* 图片样式 */
+    .markdown-section img {
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+      border: 1px solid var(--border-color);
+      margin: 24px 0;
+      transition: transform 0.2s ease;
+    }
+
+    .markdown-section img:hover {
+      transform: scale(1.005);
+    }
+
+    /* 适配 Dumi 警告框自定义样式 */
+    .custom-alert {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      border-left-width: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .custom-alert .alert-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .custom-alert .alert-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    .custom-alert .alert-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .custom-alert .alert-body {
+      font-size: 0.925rem;
+      line-height: 1.6;
+    }
+
+    .custom-alert .alert-body p {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .custom-alert .alert-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 成功警告框 */
+    .custom-alert.alert-success {
+      background-color: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: #16a34a;
+      color: #166534;
+    }
+
+    .custom-alert.alert-success .alert-header {
+      color: #15803d;
+    }
+
+    /* 警告警告框 */
+    .custom-alert.alert-warning {
+      background-color: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: #d97706;
+      color: #78350f;
+    }
+
+    .custom-alert.alert-warning .alert-header {
+      color: #b45309;
+    }
+
+    /* 错误警告框 */
+    .custom-alert.alert-error {
+      background-color: #fef2f2;
+      border-color: #fecaca;
+      border-left-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .custom-alert.alert-error .alert-header {
+      color: #b91c1c;
+    }
+
+    /* 信息警告框 */
+    .custom-alert.alert-info,
+    .custom-alert.alert-tip {
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+      border-left-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .custom-alert.alert-info .alert-header,
+    .custom-alert.alert-tip .alert-header {
+      color: #1d4ed8;
+    }
+
+    /* 滚动条美化 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #e2e8f0;
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #cbd5e1;
+    }
+
+    /* 适配移动端 */
+    @media screen and (max-width: 768px) {
+      section.sidebar {
+        left: calc(-1 * var(--sidebar-width));
+        border-right: 1px solid var(--border-color);
+        box-shadow: 10px 0 30px rgba(15, 23, 42, 0.05);
+      }
+
+      body.close section.sidebar {
+        transform: translateX(var(--sidebar-width));
+      }
+
+      section.content {
+        left: 0 !important;
+        width: 100% !important;
+        padding-top: 30px !important;
+      }
+
+      article.markdown-section {
+        padding: 20px 20px 60px 20px !important;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">正在加载插件文档...</div>
+
+  <!-- Docsify 配置 -->
+  <script>
+    // 自定义 Dumi Alert 容器解析插件
+    function dumiAlertPlugin(hook, vm) {
+      const icons = {
+        success: `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 7.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 11.586l3.293-3.293a1 1 0 011.414 1.414z"/></svg>`,
+        warning: `<svg viewBox="0 0 20 20"><path d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 10-2 0 1 1 0 002 0zm-1-8a1 1 0 00-1 1v3a1 1 0 102 0V6a1 1 0 00-1-1z"/></svg>`,
+        error: `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8.707 7.293a1 1 0 011.414 0L10 8.586l.879-.879a1 1 0 111.414 1.414L11.414 10l.879.879a1 1 0 01-1.414 1.414L10 11.414l-.879.879a1 1 0 01-1.414-1.414L8.586 10l-.879-.879a1 1 0 010-1.414z"/></svg>`,
+        info: `<svg viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>`,
+        tip: `<svg viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"/></svg>`
+      };
+
+      hook.beforeEach(function (markdown) {
+        // 1. 匹配 > [info] 类型的引用块并转化为自定义的 alert-info 卡片
+        markdown = markdown.replace(/^>\s*\[info\](.*)$/gm, function (match, text) {
+          const icon = icons.info;
+          return `
+<div class="custom-alert alert-info">
+  <div class="alert-header">
+    <span class="alert-icon">${icon}</span>
+    <span class="alert-title">说明</span>
+  </div>
+  <div class="alert-body">
+  
+${text.trim()}
+
+  </div>
+</div>
+`;
+        });
+
+        // 2. 匹配 :::type{title=TitleText}\nContent\n:::
+        const regex = /:::(success|warning|error|info|tip)(?:\{title=(.*?)\})?\s*\n([\s\S]*?)\n:::/g;
+
+        return markdown.replace(regex, function (match, type, titleText, content) {
+          const title = titleText || (type.charAt(0).toUpperCase() + type.slice(1));
+          const icon = icons[type] || icons.info;
+
+          return `
+<div class="custom-alert alert-${type}">
+  <div class="alert-header">
+    <span class="alert-icon">${icon}</span>
+    <span class="alert-title">${title}</span>
+  </div>
+  <div class="alert-body">
+
+${content}
+
+  </div>
+</div>
+`;
+        });
+      });
+    }
+
+    window.$docsify = {
+      name: '第三方对接',
+      repo: '',
+      homepage: 'index.md',
+      loadSidebar: true,
+      subMaxLevel: 3,
+      auto2top: true,
+      alias: {
+        '/.*/_sidebar.md': '/_sidebar.md'
+      },
+
+      // 搜索配置
+      search: {
+        maxAge: 86400000,
+        paths: 'auto',
+        placeholder: '搜索文档...',
+        noData: '未找到结果',
+        depth: 6,
+        hideOtherSidebarContent: false,
+      },
+
+      // 插件
+      plugins: [
+        dumiAlertPlugin
+      ]
+    };
+  </script>
+
+  <!-- Docsify v4 JS 库 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <!-- 搜索插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+  <!-- 缩放图片插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/zoom-image.min.js"></script>
+  <!-- 代码复制插件 -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify-copy-code@2/dist/docsify-copy-code.min.js"></script>
+  <!-- Front-matter 解析插件 (剥离 Dumi YAML) -->
+  <script src="https://cdn.jsdelivr.net/npm/docsify/lib/plugins/front-matter.min.js"></script>
+
+  <!-- Prism 语言高亮支持 -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-php.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1/components/prism-json.min.js"></script>
+</body>
+
+</html>
